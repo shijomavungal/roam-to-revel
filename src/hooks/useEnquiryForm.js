@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { enquirySections } from '../data/enquiryFormConfig';
 import { createInitialEnquiry } from '../data/enquiryDefaults';
 import { submitEnquiry } from '../services/enquiryService';
+import { usePortal } from '../admin/store/portalStore';
 import { setByPath, toggleExclusive } from '../utils/formHelpers';
 import { currencyForCountryCode } from '../utils/locale';
 import { validateEnquiry, validateSection } from '../utils/validation';
 
 export function useEnquiryForm() {
   const navigate = useNavigate();
+  const portal = usePortal();
   const [formData, setFormData] = useState(createInitialEnquiry);
   const [errors, setErrors] = useState({});
   const [stepIndex, setStepIndex] = useState(0);
@@ -140,7 +142,8 @@ export function useEnquiryForm() {
     setSubmitting(true);
     setSubmitError('');
     try {
-      await submitEnquiry(formData);
+      const result = await submitEnquiry(formData);
+      portal.receivePublicEnquiry(result.payload);
       navigate('/enquiry/success');
     } catch {
       setSubmitError('Something went wrong while submitting. Please try again.');
